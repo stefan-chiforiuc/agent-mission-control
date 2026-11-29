@@ -2,6 +2,8 @@
 
 Live and replayable visualization of Claude Code agents (main agent, sub-agents, tool calls, tokens, models).
 
+**[▶ Open the live demo](https://stefan-chiforiuc.github.io/agent-mission-control/)** - always the latest version from `main`, no install needed.
+
 ## Run
 
 ```
@@ -122,6 +124,8 @@ session's own clock, not wall-clock. Clicking a past session opens its final sta
 reaches at its end; if that session is still running, it simply keeps updating live.
 
 ## Online preview (GitHub Pages)
+
+Live at **https://stefan-chiforiuc.github.io/agent-mission-control/** (redeployed on every push to `main`).
 
 The same dashboard also runs as a static page, with no install: `.github/workflows/pages.yml` publishes it on every push to `main`.
 Click **📂 Open sessions folder** and pick `~/.claude/projects`, or just one project folder inside it. On Windows that is
