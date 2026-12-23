@@ -1,0 +1,9 @@
+# Sensitive paths require an owner's review.
+*                       @stefan-chiforiuc
+/.github/               @stefan-chiforiuc
+/AGENTS.md              @stefan-chiforiuc
+/policy/                @stefan-chiforiuc
+/core/                  @stefan-chiforiuc
+/.sdlc/                 @stefan-chiforiuc
+/.claude/               @stefan-chiforiuc
+/.cursor/               @stefan-chiforiuc

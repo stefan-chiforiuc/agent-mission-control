@@ -1,0 +1,26 @@
+kind: agent
+name: claude-code
+detect: {files: [CLAUDE.md, .claude/settings.json]}
+provides:
+  managed: [guard.sh, spawn.sh, audit.sh, settings.json, manifest.yml]   # copied to .sdlc/agents/claude-code/ (hash-tracked); audit.sh logs tool-call attempts incl. agent (optional hook, docs/12); spawn.sh enforces team spawn rules (docs/13)
+  project: [CLAUDE.md, .claude/settings.json, .claude/skills/*, .claude/agents/*.md]   # created only if absent; team agents installed with the team, specialists flat from agents/specialists/ (docs/13)
+verified_by: tests/agent-claude.sh                     # must mention "control: <id>" for every enforced/partial control
+controls:
+  - instructions-loaded: advisory        # CLAUDE.md imports AGENTS.md (mechanism verified in Claude Code docs); a model can still ignore instructions
+  - no-direct-push-default: partial      # parses git segments (refspecs, +, quotes, -C/-c, force flags, protected current branch); known gaps below
+  - no-hook-bypass: partial              # --no-v* abbreviations, commit -n forms, core.hooksPath, GIT_CONFIG*
+  - no-merge-approve: partial            # gh pr merge/review --approve and pulls/N/(merge|reviews) API paths; other API clients not covered
+  - no-platform-admin: partial           # apply.sh ... apply
+  - protect-sdlc-config: partial         # file tools (Edit/Write/NotebookEdit) solid; shell writes are heuristic
+  - team-spawn-rules: partial            # spawn.sh: a team role starts only the roles it consults (roles.yml) plus Explore/Plan; only the orchestrator starts writing roles. Relies on hook fields agent_type/subagent_type
+  - ask-sensitive-paths: partial        # hook asks for CODEOWNERS, .github/, AGENTS.md, CLAUDE.md, skills, agents, .cursor, and .sdlc/guard-ask-paths entries; not tested live
+limits:
+  - hook parses command text; script interpreters writing files indirectly (python script.py), aliases, other API clients, symlinks and env tricks can evade it. Server-side rules are the gate.
+  - command text inside quotes is matched too, so echo "git push origin main" or a commit message naming a forbidden flag is blocked (false positive)
+  - ref rules are partial: remote redirection (git remote set-url, remote.*.url config, url.*.insteadOf) and moving a checked-out protected branch (reset --hard, commit, merge on main) are not blocked
+  - a crashing hook only blocks when settings set onFailure=block (needs a recent Claude Code; template sets it)
+  - user settings, --settings flags and managed settings can override project hooks; check cannot see them. Use managed settings for org enforcement.
+  - the block path was confirmed live once in a real session; the ask path and the rest were tested with sample hook JSON only
+  - team-spawn-rules is active once an agent team is installed (--team core|full, default with --agent claude; .sdlc/team/, docs/13) and a no-op with --team none; in the kit repo it reads the default branch's committed core/team via local refs (origin/HEAD, main/master), which a Bash-capable agent could move with git update-ref; the guard blocks common ref moves only partially (update-ref, symbolic-ref writes, remote set-head, branch -f/-m/-c/-d on protected names, fetch/push refspecs into refs/remotes or protected branches; gaps in docs/11), same for its own protected-branch detection
+  - team-spawn-rules trusts the hook field agent_type; a call where it is missing counts as the main session (unrestricted). Its presence for nested subagents is not verified live
+  - roles marked read-only are read-only by instruction: planner and orchestrator have Edit/Write for the blackboard, security/auditor/gate-reviewer (and specialists perf, devops, compliance) have Bash; any team role may start Explore/Plan

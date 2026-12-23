@@ -1,0 +1,12 @@
+#!/bin/sh
+# Conventional Commits check. Portable POSIX sh (works in Git for Windows).
+msg_file="$1"
+first=$(head -n 1 "$msg_file")
+case "$first" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+if ! printf '%s' "$first" | grep -Eq '^(feat|fix|docs|chore|refactor|test|ci|build|perf|style|revert)(\([a-z0-9._-]+\))?!?: .{1,72}$'; then
+  echo "commit-msg: first line must match 'type(scope): subject' (<=72 chars)." >&2
+  echo "types: feat fix docs chore refactor test ci build perf style revert" >&2
+  exit 1
+fi

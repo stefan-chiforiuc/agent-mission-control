@@ -1,0 +1,5 @@
+#!/bin/sh
+# Local fallback gate: run the gates before any push (works without hosted CI).
+g=${SDLC_GATES:-$( [ -d .sdlc/gates ] && echo .sdlc/gates || echo core/gates )}
+[ -f "$g/run.sh" ] || { echo "pre-push: gates not found at $g" >&2; exit 1; }
+sh "$g/run.sh" || { echo "pre-push: gates failed; push blocked" >&2; exit 1; }

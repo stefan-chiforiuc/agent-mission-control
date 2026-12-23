@@ -1,0 +1,21 @@
+# On-demand specialists (ADR 0011). Called by the orchestrator or consulted by a developer when a trigger matches.
+# Read-only advisors: they recommend, a developer or tester applies. Projects add their own (id: domain-<name>).
+specialists:
+  - id: ux
+    purpose: UI behaviour and accessibility
+    triggers: ["*.css", "*.html", "*.tsx", "*.vue", "ui/", "a11y"]
+  - id: perf
+    purpose: baseline and re-measure, profiling, benchmarks
+    triggers: [performance, latency, benchmark, "bench/"]
+  - id: data
+    purpose: schema, migrations, rollback plan, dry run
+    triggers: ["migrations/", "*.sql", schema]
+  - id: devops
+    purpose: CI, deploy and release mechanics
+    triggers: [".github/workflows/", Dockerfile, "deploy/", release]
+  - id: writer
+    purpose: docs that are small, deduplicated and only non-obvious
+    triggers: ["docs/", "*.md"]
+  - id: compliance
+    purpose: licences, SBOM, third-party terms (uses the license and SBOM gates)
+    triggers: [LICENSE, dependency, licence, license]

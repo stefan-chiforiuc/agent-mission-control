@@ -1,0 +1,24 @@
+kind: platform
+name: github
+detect:
+  remote_matches: "github.com"
+provides:
+  ruleset: ruleset.tpl.json        # rendered per profile by apply.sh
+  commands: [plan, apply, check]
+  audit: audit-issue.sh
+satisfies:
+  - human-approval        # pull_request rule: approvals from profile, last-push approval, code owners
+  - no-bypass             # bypass_actors empty unless a break-glass team is configured
+  - required-checks       # required_status_checks
+  - protected-branch      # deletion + non_fast_forward + required_linear_history
+  - code-owner-review     # require_code_owner_review
+  - break-glass-recorded  # bypass_mode=pull_request (GitHub docs: only 'exempt' skips the bypass audit entry); audit-issue.sh opens the issue
+  - agent-no-admin        # check verifies agent accounts are not admin/maintain
+  - deploy-human-approval # environments: required human reviewers (exact set), no agent reviewer, prevent_self_review/wait_timer per profile, protected branches only
+limits:
+  - deploy-human-approval: the kit configures environments but does not write deploy workflows; a job must reference `environment:` to be gated. Team membership is not checked for agents. Reviewer extraction splits the GET response on the documented {"type":"User"|"Team","reviewer":...} form: a differently shaped entry is not counted (the exact-set comparison then fails closed, but a mixed-shape response could hide an extra reviewer). The admin-bypass setting is not controlled here (not in the API page we verified). Plan limits (verified in GitHub docs 2026-12-08): rulesets need a public repo or GitHub Pro/Team/Enterprise; environment required reviewers and wait timers need a public repo or GitHub Enterprise. Where GitHub answers 403 'Upgrade to GitHub Pro or make this repository public', apply and check exit 3 (cannot be enforced here) before changing anything (ADR 0013).
+  - agent-no-admin: check reads collaborator permission/role_name; role_name values UNVERIFIED; custom roles, team grants and org-owner paths are not detected
+  - check is a substring drift check on the API response, not a full semantic diff; rulesets lookup is by name (org-level rulesets with the same name may confuse it)
+  - the agent guard hook blocks agent sessions from running apply; a token with Administration:write can still run it elsewhere, so never give one to an agent
+  - solo profile: GitHub cannot let an author approve their own PR; ruleset uses 0 approvals + required checks (cooling-off is policy-only)
+  - no hosted CI: required checks cannot be reported; see docs/09-github-adapter.md

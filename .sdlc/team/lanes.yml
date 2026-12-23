@@ -1,0 +1,29 @@
+# Work lanes (ADR 0011, docs/14-agent-lanes.md). The orchestrator classifies each request; a human can override.
+# path: roles/specialists in order; "a+b" = in parallel; "a|b" = one of; "a?" = only if relevant; consults are not listed.
+# gate-reviewer joins any lane whose change touches a sensitive path; infra always does.
+# gate rounds: gate-reviewer runs at most 2 rounds per item; round 1 enumerates each finding's whole class; from round 2 only critical findings block, the rest become documented gaps or follow-ups.
+# incident only diagnoses (no code change) and re-routes; review only comments. Both are exempt from the PR rule in tests/team.sh.
+# human: when a human must act (ask = stop before starting, AGENTS.md "Ask first"). Every lane that changes code ends in a PR a human approves.
+# budget: defaults the planner may change per item (agents, parallel writers, timebox minutes, tool calls). Calibrated by retro.
+lanes:
+  - {id: question,  path: [],                                                   human: [],                budget: {agents: 0, parallel: 0, minutes: 0,   calls: 0}}
+  - {id: task,      path: [developer|tester, auditor],                          human: [pr],              budget: {agents: 2, parallel: 1, minutes: 30,  calls: 60}}
+  - {id: small,     path: [developer, gate-reviewer],                           human: [pr],              budget: {agents: 2, parallel: 1, minutes: 20,  calls: 40}}
+  - {id: ready,     path: [planner, developer+tester, auditor],                 human: [pr],              budget: {agents: 4, parallel: 2, minutes: 90,  calls: 200}}
+  - {id: feature,   path: [analyst, architect, challenger, planner, developer+tester, auditor], human: [pr], budget: {agents: 7, parallel: 3, minutes: 240, calls: 500}}
+  - {id: spike,     path: [architect],                                          human: [decision],        budget: {agents: 2, parallel: 0, minutes: 60,  calls: 100}}
+  - {id: refactor,  path: [architect, developer+tester, auditor],               human: [pr],              budget: {agents: 4, parallel: 2, minutes: 120, calls: 250}}
+  - {id: bug,       path: [tester+developer, auditor],                          human: [pr],              budget: {agents: 3, parallel: 2, minutes: 60,  calls: 150}}
+  - {id: critical,  path: [tester+developer, security?, auditor, planner],      human: [pr],           budget: {agents: 4, parallel: 2, minutes: 30,  calls: 150}, preempts: true}
+  - {id: upgrade,   path: [security, developer+tester, auditor],                human: [ask, pr],         budget: {agents: 4, parallel: 2, minutes: 60,  calls: 150}}
+  - {id: migration, path: [data, architect, developer, tester, auditor],        human: [ask, pr],         budget: {agents: 5, parallel: 1, minutes: 120, calls: 250}}
+  - {id: infra,     path: [devops, security, developer, auditor, gate-reviewer], human: [ask, pr],         budget: {agents: 4, parallel: 1, minutes: 90,  calls: 200}}
+  - {id: incident,  path: [developer],                                          human: [evidence],        budget: {agents: 2, parallel: 0, minutes: 45,  calls: 100}, becomes: [bug, critical]}
+  - {id: perf,      path: [perf, developer, perf, auditor],                     human: [pr],              budget: {agents: 4, parallel: 1, minutes: 120, calls: 250}}
+  - {id: release,   path: [devops, writer, developer, auditor],                 human: [pr, sign],         budget: {agents: 3, parallel: 1, minutes: 60,  calls: 100}}
+  - {id: security,  path: [security, planner],                                  human: [prioritise],      budget: {agents: 2, parallel: 0, minutes: 90,  calls: 200}, becomes: [task, bug, critical]}
+  - {id: review,    path: [developer, tester, security],                        human: [approve],         budget: {agents: 3, parallel: 3, minutes: 30,  calls: 100}}
+  - {id: rework,    path: [developer, auditor],                                 human: [pr, after-cap], budget: {agents: 2, parallel: 1, minutes: 45,  calls: 100}, cap: 2}
+  - {id: triage,    path: [analyst, planner],                                   human: [prioritise],      budget: {agents: 2, parallel: 0, minutes: 30,  calls: 80}}
+# Definition of Ready (all lanes except question): request stated, lane chosen, budget set, ask-first items approved by a human (also in critical).
+# Definition of Done (lanes ending in pr): criteria met, tests added and passing, gates green, docs updated, blackboard closed with a retro line.

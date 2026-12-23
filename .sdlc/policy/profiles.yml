@@ -1,0 +1,19 @@
+# Approval profiles (ADR 0002, 0004). One policy, different parameters.
+profiles:
+  team:
+    min_human_approvals: 2
+    author_may_approve: false
+    cooling_off_hours: 0
+  small:
+    min_human_approvals: 1
+    author_may_approve: false
+    cooling_off_hours: 0
+  solo:
+    min_human_approvals: 1
+    author_may_approve: true     # self-approval allowed, but only after the delay
+    cooling_off_hours: 24
+defaults:
+  profile: team
+  break_glass_users: []          # named humans only; never agent accounts
+  break_glass_followup_days: 3
+  agent_accounts: []             # logins of agents; their approvals never count

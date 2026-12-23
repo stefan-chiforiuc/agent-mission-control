@@ -1,0 +1,11 @@
+#!/bin/sh
+# Blocks commits that add likely secrets. Uses gitleaks if installed, else a basic pattern scan.
+if command -v gitleaks >/dev/null 2>&1; then
+  exec gitleaks protect --staged --redact -v
+fi
+added=$(git diff --cached -U0 --no-color | grep -E '^\+[^+]' || true)
+if printf '%s\n' "$added" | grep -Eq 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}'; then
+  echo "pre-commit: possible secret in staged changes. Commit blocked." >&2
+  echo "(install gitleaks for fuller scanning)" >&2
+  exit 1
+fi

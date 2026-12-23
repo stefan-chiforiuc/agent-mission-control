@@ -1,0 +1,4 @@
+# Trusted release signers (OpenSSH allowed_signers format): <principal> <key-type> <public-key>
+# Add the PUBLIC keys of the humans who may cut releases. Never add an agent account.
+# This file is a trust anchor: changes need a code owner's review (.sdlc/ is covered by CODEOWNERS).
+# Example: alice@example.com ssh-ed25519 AAAAC3Nza...

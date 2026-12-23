@@ -1,0 +1,6 @@
+{
+  "wait_timer": __WAIT__,
+  "prevent_self_review": __SELFREVIEW__,
+  "reviewers": [__REVIEWERS__],
+  "deployment_branch_policy": { "protected_branches": true, "custom_branch_policies": false }
+}
